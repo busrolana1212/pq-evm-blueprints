@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Next-block reachable reservation exact: prefix valid at every reachable base fee iff balance covers escrow at full parent (EthLib@7e6e4b91)",
+  "claim": "Exact next-block reachable reservation for an EIP-8141 validation prefix in pinned EthLib@7e6e4b91, closing the gap stated in merged #1238 ('Part 2 ranges over all base fees within the budget, not only those the next block can reach'). For a proof/VERIFY-default prefix that succeeds in one block with payer P (the #1238 setup, declared as a formal dependency), parent gas limit L > 0, parent base fee f, and a fee budget that admits the full-parent base fee: (1) calculateBaseFeePerGas L u f is monotone in the parent gas used u, so over the reachable set u <= L it is maximised exactly at u = L, with calculateBaseFeePerGas L L f = f + max (f * (L - L/2) / (L/2) / 8) 1 (the odd-limit case included: one gas above twice the target can push the rise past max (f/8) 1); (2) the prefix succeeds in the next block at every reachable base fee (every admitted frameFees escrow) if and only if P's balance covers the escrow at the full-parent base fee, escrowOf = requiredMaxFee + min (tip * maxGas) (maxFee - requiredMaxFee) there -- sharp, since one wei less fails with verifyFailed exactly at u = L; (3) this reachable reservation never exceeds #1238's all-base-fees threshold maxFee minus the tip-0 remainder, and is strictly below it exactly when (tip = 0 and the full-parent base fee is below (maxFee - blob gas cost) / maxGas) or (tip > 0 and requiredMaxFee at the full parent plus tip * maxGas is below maxFee). Verified in Python first (188,463 checks, FAILS 0).",
+  "novelty": "Search 2026-12-13 pq-evm-blueprints: 'next-block reservation', 'reachable base fee reservation' and 'calculateBaseFeePerGas reachable' return 0 hits. Merged #1238 (DaveDave, +475) proves the payer balance for validity at every base fee the budget admits and states part 2 does not restrict to those the next block can reach; merged #1203 treats calculateBaseFeePerGas arithmetic without any prefix or reservation. Differentiator: the reservation quantified over the one-block reachable set {calculateBaseFeePerGas L u f : u <= L} -- monotonicity in parent gas used, the exact full-parent maximum including the odd gas limit, the balance iff at that escrow with sharpness at u = L, and the exact strict-improvement condition against #1238's all-base-fees threshold. This is not a census, dispatch, envelope or pure threshold result, and no counterexample or defect filing is claimed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1238",
+      "relationship": "Merged #1238 reservation_exact: any-escrow balance iff for a proof/VERIFY-default prefix and the all-base-fees max_fee threshold; its stated limitation names the next-block reachable restriction as not covered, which is exactly the reachable-set reservation proved here, using part 1 as a declared dependency."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Fees/BaseFee.lean",
+      "relationship": "Pinned EthLib calculateBaseFeePerGas (EIP-1559): target L/2, rise max (f * (u - L/2) / (L/2) / 8) 1 above target, fall f * (L/2 - u) / (L/2) / 8 below; monotonicity in u and the full-parent formula are proved against these pinned branches."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameFees.lean",
+      "relationship": "Pinned EthLib frameFees/requiredMaxFee: escrow is requiredMaxFee plus the capped tip min (tip * maxGas) (maxFee - requiredMaxFee), monotone in the base fee, which transfers the reachable maximum to the escrow maximum."
+    }
+  ],
+  "research_direction": "Exact EIP-8141 next-block reachable payer reservation over pinned EthLib",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1238",
+        "title": "pq-evm-blueprints PR #1238 payer reservation exact",
+        "authors": [
+          "DaveDave"
+        ],
+        "relationship": "Merged #1238 (+475) proves a validation prefix succeeds at an escrow c iff c <= payer balance and at every admitted base fee iff balance covers max_fee up to the tip-0 remainder, stating part 2 ranges over all base fees within the budget, not only those the next block can reach; this submission closes that stated gap over the reachable set, crediting DaveDave for the reservation theorem used as a declared dependency.",
+        "priority_evidence": "PR #1238 merged 2026-12-13, limitation read verbatim; searches above return no reachable-reservation record."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Fees/BaseFee.lean",
+        "title": "EthLib Execution Fees BaseFee (calculateBaseFeePerGas)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned semantics proved against: parentGasTarget = L / 2, base fee unchanged at target, rises by max (f * (u - target) / target / 8) 1 above it and falls by f * (target - u) / target / 8 below it, so the reachable set over u <= L is maximised at the full parent u = L with the stated exact formula, odd limits included.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91, Execution/Fees/BaseFee.lean read at pinned commit including the odd-limit comment."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameFees.lean",
+        "title": "EthLib Execution Transactions FrameFees",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned escrow semantics: frameFees admits a base fee when requiredMaxFee = maxGas * baseFee + blob gas cost is within maxFee and escrows requiredMaxFee plus min (tip * maxGas) (maxFee - requiredMaxFee); this escrow is monotone in the base fee, so the full-parent base fee gives the largest reachable escrow.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91, Execution/Transactions/FrameFees.lean read at pinned commit."
+      }
+    ],
+    "discovery_basis": "HUNT72 GO-3 carried to HUNT79 GO-1: merged #1238 states part 2 ranges over all base fees within the budget, not only those the next block can reach. The pinned calculateBaseFeePerGas is monotone in parent gas used, so the reachable set u <= L peaks exactly at the full parent with an exact formula (odd limits can exceed max (f/8) 1); escrow is monotone in base fee, so #1238 part 1 gives the balance iff at the full-parent escrow, sharp at u = L, with an exact strict-improvement condition against the all-base-fees threshold. Verified in Python (188,463 checks, FAILS 0), then proved in Lean against the pinned definitions with #1238 as a declared dependency."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/next-block-reachable-reservation-exact.json",
+    "reproduce": "Run pnp check research/submissions/next-block-reachable-reservation-exact.json --lean against pinned EthLib@7e6e4b91."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1238-a0511b249f52-a8df7e360ccb",
+      "use": "B_bdf68f8b64c3961114ac9e433106ee4aac1b2323236038e4f94f1938ecf28214.Contribution.reservation_exact part 1 (the any-escrow iff: the prefix succeeds at escrow c iff c <= payer balance, and is verifyFailed above it) is applied at the full-parent escrow for sharpness and at each reachable escrow for sufficiency.",
+      "importance": "Supplies the exact prefix-versus-escrow dichotomy that the reachable-set monotonicity and escrow monotonicity lift to the next-block balance iff."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): exact next-block reachable reservation (monotone calculateBaseFeePerGas, full-parent maximum, balance iff at full-parent escrow, strict-improvement condition) over pinned EthLib@7e6e4b91, closing the stated limitation of merged #1238 by DaveDave, declared as a formal dependency."
+  },
+  "limitations": "The budget must admit the full-parent base fee (requiredMaxFee there within maxFee); if it does not, the full parent itself is outside the budget and no reachable reservation is claimed. Only the #1238 prefix shape (proof frames at protocol verifiers and VERIFY frames on default code, no atomic batch) and one-block reachability from a fixed parent (L, f) are covered: blob base fee movement, gas-limit drift between blocks, expiry verifiers and canonical paymaster frames (the other #1238 limitation, our own #1313) are not claimed. No deployed mempool rule is shown unsafe and no upstream defect is filed."
+}
