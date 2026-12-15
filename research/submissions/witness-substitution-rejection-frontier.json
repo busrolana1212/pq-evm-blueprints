@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Witness-substitution rejection frontier: elided-equal proof frames flip accept to claimFailed exactly at the protocol-verifier decision (EthLib@7e6e4b91)",
+  "claim": "Exact rejection frontier for EIP-8141 proof frames at a Hegota protocol verifier, closing the limitation merged #1083 states verbatim: both transactions must pass inclusion and process successfully (no rejection/error invariance). WitnessRejection.result has two jointly proved parts over pinned EthLib runFrames/proveClaim/proveWithProtocolVerifier. First, for two non-batched proof frames with the same target and gas limits whose resolved target is a protocol verifier and whose execution budget covers the warm/cold access charge, the single-frame runFrames outcomes are equal if and only if the two proveWithProtocolVerifier decisions (on each frame's claim words, elided proof tail and budget minus access) are equal: acceptance gives the same success receipt and cleared-transient run, rejection gives invalid claimFailed 0, and no other outcome occurs. Second, sharpness: there exist an environment-supplied leanSPHINCS check and two proof frames with equal elidedFrameItem (same 64-byte claim, same 7740-byte proof length, proofCommit off, same target and 20000 execution limit) whose runs differ, one ok with a success receipt and the other error invalid claimFailed 0. So elision does not preserve rejection: the verifier decision on the substituted witness is the exact frontier.",
+  "novelty": "Search rechecked live 2026-12-15 in pq-evm-blueprints: 'witness substitution rejection error invariance frame transaction' returns only merged #499 (admission preservation); 'elided witness substitution claimFailed proof frame', 'proof frame claimFailed runFrames protocol verifier dichotomy' and 'witness substitution flip accept reject leanSPHINCS' return 0. Nearest merged #1083 proves execution invariance only when both sides pass inclusion and process successfully and states no rejection/error invariance; #912 is native-verifier leading-prefix invariance under equal verifier decisions; #499 is pre-execution admission. Differentiator: the failure side itself, an outcome-equality iff at the verifier decision plus an elided-equal counterexample pair attaining the accept/reject flip, not another success-invariance or admission result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1083",
+      "relationship": "Merged #1083 (+475) proves all-mode witness-substitution execution invariance when both transactions pass inclusion and process successfully, and states verbatim in its record limitations: no rejection/error invariance. This submission proves that missing failure frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/499",
+      "relationship": "Merged #499 preserves frame-transaction admission/checkFrameInclusion under constrained uncommitted proof-witness replacement; proof verification and execution rejection are outside its statement, unlike the runFrames claimFailed dichotomy here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Pinned EthLib proveClaim, executeFrame and runFrames definitions against which the rejection frontier and counterexample are proved."
+    }
+  ],
+  "research_direction": "EIP-8141 proof-frame witness substitution: rejection/error frontier, claimFailed dichotomy and elision sharpness at protocol verifiers",
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "HUNT91 GO-4: stated-limitation harvest from merged #1083 record (no rejection/error invariance), filtered by the #904/#1632 merit lessons: counterexample plus dichotomy at the in-scope Hegota protocol-verifier entry point, never a standalone helper. Python model of the decision/run/elision frontier verified outcome-equality iff decision-equality, elided equality of the sharpness pair, and the 13200 leanSPHINCS gas threshold (1,925 checks, FAILS 0), then proved against pinned EthLib proveClaim/executeFrame/runFrames.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1083",
+        "title": "pq-evm-blueprints PR #1083 witness-substitution invariance",
+        "authors": [
+          "pao2c1"
+        ],
+        "relationship": "Merged #1083 credits success-side invariance and states the limitation this submission closes: no rejection/error invariance.",
+        "priority_evidence": "PR #1083 merged and credited 475 points 2026-12-14; limitation read verbatim from its submission record; novelty searches above return no rejection-frontier record."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib FrameProcess at 7e6e4b91",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned proveClaim, executeFrame, runFrames and FrameExecError definitions anchoring the statement.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91 read directly 2026-12-15 in the local checkout."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/witness-substitution-rejection-frontier.json",
+    "reproduce": "Run pnp check research/submissions/witness-substitution-rejection-frontier.json --lean against pinned EthLib@7e6e4b91."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): exact witness-substitution rejection frontier with outcome-equality iff at the protocol-verifier decision and an elided-equal leanSPHINCS counterexample pair flipping ok to claimFailed, closing the stated limitation of merged #1083."
+  },
+  "limitations": "Single leading proof frame through runFrames at a Hegota protocol verifier (not a contract verifier, whose static-call reads can also differ), non-batched, budget covering the access charge; the dichotomy compares frames with equal target and gas limits. The sharpness pair uses the environment-supplied leanSPHINCS check that pinned EthLib takes from outside, so it shows no rejection-invariance theorem is possible at that abstraction; it does not exhibit two concrete leanVM signatures, one valid and one invalid. Full multi-frame transactions, inclusion and settlement are outside the statement."
+}
