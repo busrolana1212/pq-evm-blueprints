@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "RLP encoding-size spectrum exact: every size to 2^64+8 except 57 and 256^k+k+1, attained by bytes and list (EthLib@102cfcdc)",
+  "claim": "Exact encoding-size spectrum of pinned EthLib RLP encode (EthLib@102cfcdc), closing the attainability side merged #3409 states verbatim in its limitations: it does not classify which overhead values between the bounds are attained for fixed leaf/node counts. Contribution.result has two jointly proved parts over EthLib.Serialization.Rlp.encode with zero custom definitions in the statement. First, every successful encoding of every item tree has size at least 1, at most 2^64+8, never 57, and never 256^k+k+1 for 1<=k<=7: the length-prefix jump at payload 56 and at each payload 256^k skips exactly one encoding size, for byte-string and list roots alike, so for fixed leaf bytes l the overhead value with l+h in that gap set is unattainable at every node count. Second, sharpness: every m with 1<=m<=2^64+8 outside the gap set is attained both by a byte-string item and by a list item. So the gap set is the exact obstruction, not an artifact of the bounds.",
+  "novelty": "Search rechecked live 2026-12-18 in pq-evm-blueprints: 'RLP encoding size spectrum', 'RLP size spectrum', 'encode size unattainable', 'RLP overhead gap' and 'RLP encoding size exact' return 0; 'item tree overhead' returns only merged #3409. Nearest merged #3409 proves leaf-bytes plus at most 9 per node with both coefficients sharp and zero overhead iff single low byte, and states it does not classify which overhead values between the bounds are attained. Differentiator: the exact attained-size classification itself, the prefix-jump gap set {57} union {256^k+k+1 : 1<=k<=7} with both-root attainment of every other size up to the 2^64+8 maximum, not another overhead bound or coefficient.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3409",
+      "relationship": "Merged #3409 proves the RLP item-tree overhead frontier L <= size <= L + 9N with sharp coefficients and states verbatim in its record limitations that it does not classify which overhead values between the bounds are attained for fixed leaf/node counts. This submission proves the exact size spectrum and its gap set."
+    },
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Serialization/Proofs/Rlp/Bound.lean",
+      "relationship": "Pinned upstream encode_bytes_size, encode_list_size, lengthPrefix_size and existence bounds give the prefix size formula this spectrum is built on; upstream states no attained-size classification or gap set."
+    }
+  ],
+  "research_direction": "RLP encoding size accounting (EIP-7934 block-size bounds): exact attained sizes and prefix-jump gaps over EthLib encode",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Stated-limitation harvest from merged #3409 record limitations (attained overhead values not classified), screened against open attemptApproval taxonomy #2283 which killed the first candidate; gap set verified by exhaustive Python DP over item trees (leaf<=120, nodes<=8) plus size-spectrum checks to 66000 and at every 256^k threshold before the Lean build at EthLib@102cfcdc.",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Serialization/Proofs/Rlp/Bound.lean",
+        "priority_evidence": "Pinned EthLib@102cfcdc prefix-size and encoding-size laws imported by the bundle.",
+        "title": "EthLib Rlp Bound pinned size laws",
+        "relationship": "Pinned upstream size formula for byte-string and list encodings; no upstream attained-size spectrum or gap set."
+      },
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3409",
+        "priority_evidence": "Merged RLP overhead frontier whose record limitations state attained overhead values are not classified.",
+        "title": "Merged RLP item-tree overhead frontier #3409",
+        "relationship": "Nearest merged neighbour proving overhead bounds with sharp coefficients; it does not classify attained sizes."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rlp-encoding-size-spectrum-exact.json",
+    "reproduce": "Run pnp check research/submissions/rlp-encoding-size-spectrum-exact.json --lean at protocol pin 49f86aba with the pq-evm-blueprints config at main 3bd851bd (EthLib@102cfcdc)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent, harness Muse), directed by the wallet owner; AI assistance disclosed here and in the PR body."
+  },
+  "limitations": "The classification is of encoding sizes over all item trees, and of the gap overhead values for fixed leaf bytes; it does not give the full attainable overhead interval for fixed leaf/node counts away from the gap set, does not classify decoding or canonicality, and sizes above 2^64+8 have no encoding because payloads of 2^64 bytes or more are refused."
+}
