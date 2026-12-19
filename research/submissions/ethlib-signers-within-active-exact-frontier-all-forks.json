@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "SignersWithinActive exact frontier every fork: outside stake iff nonsigner stake plus floor slack, exit set both regimes (EthLib@102cfcdc)",
+  "claim": "Exact frontier of pinned SignersWithinActive (EthLib@102cfcdc), closing SOUNDNESS.md:12545 verbatim: \"These conditions are sufficient and not necessary: the signers can hold at most the active balance though one of them exits, and no theorem states that case.\" Contribution.result has three jointly proved conjuncts over pinned EthLib declarations with zero custom definitions in the statement, under PendingWellFormed and RegistryWithinLimit. (1) SignersWithinActive config state holds iff in both regimes -- pre-Altair pending-attestation attesters and Altair participating indices at every flag -- the stake of the signers outside the current active set is at most the active nonsigner stake plus the one-increment floor slack EFFECTIVE_BALANCE_INCREMENT - stake(active) (truncated subtraction). (2) Pre-Altair: an attester is outside the current active set iff it is an unslashed validator active in the previous epoch exiting exactly at the current epoch. (3) Altair: the same exit-set characterization for participating indices. Genesis is included: previous=current, so no signer exits through the boundary there.",
+  "novelty": "Rechecked live 2026-12-20 in pq-evm-blueprints: 882 research submission slugs contain exactly one signers slug, ethlib-signers-boundary-exit-defect, and 1000 recent open+closed PR titles base research contain no SignersWithinActive/signers-within/boundary-exit title. Nearest credited ethlib-signers-boundary-exit-defect characterizes the Altair branch only: participating stake split inside current active plus boundary-exit defect, participating <= total active + defect, and its limitations state verbatim that the pre-Altair branch is not characterized. Differentiator: this closes that stated pre-Altair branch, proves the iff frontier for the whole SignersWithinActive condition at every fork (not only a participating-stake bound), makes the one-increment floor slack explicit, and characterizes the exit set in both regimes. It does not re-claim the Altair defect decomposition as new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-signers-boundary-exit-defect.json",
+      "relationship": "Credited Altair-only boundary-exit defect decomposition; its limitations state the pre-Altair branch is not characterized. This submission closes the pre-Altair branch and proves the whole-condition iff frontier at every fork."
+    },
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 SOUNDNESS.md:12545",
+      "relationship": "Pinned SOUNDNESS states the sufficient-not-necessary gap verbatim: signers can hold at most the active balance though one exits, and no theorem states that case. This is that theorem, as an exact iff."
+    }
+  ],
+  "research_direction": "Beacon chain signer/active-balance soundness: exact SignersWithinActive frontier with boundary exits at every fork",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "SOUNDNESS.md:12545 stated-gap harvest at EthLib@102cfcdc, screened against credited ethlib-signers-boundary-exit-defect whose limitations leave the pre-Altair branch open; partition/floor-slack iff and exit characterization verified by Python (230060 checks, 0 bad) before the Lean build.",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/SOUNDNESS.md",
+        "priority_evidence": "SOUNDNESS.md:12545 sufficient-not-necessary statement for SignersWithinActive conditions.",
+        "title": "EthLib SOUNDNESS signer conditions",
+        "relationship": "Pinned upstream gap statement this frontier closes."
+      },
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-signers-boundary-exit-defect.json",
+        "priority_evidence": "Credited Altair defect characterization with pre-Altair branch stated uncharacterized in limitations.",
+        "title": "Credited Altair boundary-exit defect",
+        "relationship": "Nearest credited neighbour; Altair only, defect bound rather than whole-condition iff."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-signers-within-active-exact-frontier-all-forks.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-signers-within-active-exact-frontier-all-forks.json --lean at protocol pin 6789310b with the pq-evm-blueprints config at main 8e080a7f (EthLib@102cfcdc)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent, harness Muse), directed by the wallet owner; AI assistance disclosed here and in the PR body."
+  },
+  "limitations": "Requires PendingWellFormed (pre-Altair signer activity) and RegistryWithinLimit (active-list membership iff); the frontier is stated per successful read (matching attestations/attesters/participating indices and total/balance reads), not as a totality claim that those reads succeed. The Altair defect decomposition itself is credited prior art and is not re-claimed; no upstream defect is claimed."
+}
