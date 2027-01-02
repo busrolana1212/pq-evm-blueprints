@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A discv5 FINDNODE answer below sixteen records is complete, and sixteen is exact: adding a distance can evict a verified node",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, Discv5FindnodeComplete.result proves three things about findnodeResult, the records a node returns for a FINDNODE. First, exact completeness below the cut: whenever the answer holds fewer than sixteen records, a record is in the answer iff it is the own record with distance 0 requested, or the record of a verified entry of a bucket whose distance is requested. Second, the own record is included whenever distance 0 is requested, cut or not, because it is placed first. Third, sixteen is the exact threshold: some table with a full distance-1 bucket and one verified distance-2 entry answers [1, 2] with sixteen records that drop the distance-2 record, although asking for [2] alone returns it, so adding a requested distance can evict a verified node the narrower request returned.",
+  "novelty": "Merged #7043 (+225, 2027-01-02) proves the FINDNODE answer never repeats a record; its limitations state verbatim that it does not prove completeness, that every verified node at a requested distance is included before the 16-record cut. This record closes that clause. The obstacle is the truncation interaction the duplicate-freedom argument never touches: completeness holds exactly when the answer length shows no truncation happened, the own record consumes the first slot when distance 0 is requested, and at exactly sixteen the cut drops a verified requested node, which the witness exhibits together with the eviction effect of adding a distance. Whole-track searches on 2027-01-02 for findnodeResult, nodesMatch, splitNodes and FINDNODE completeness return only the parent family and unrelated table-maintenance or dispatch records; no other record states completeness or the sharp cut. Upstream EthLib Proofs.Discv5.Exchange proves soundness directions (mem_findnodeResult, nodesMatch_findnodeResult) in a module this record does not import; the completeness direction, the exact threshold and the eviction witness are not there.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7043",
+      "relationship": "Merged +225 on 2027-01-02: the FINDNODE answer is duplicate-free under placement and record-validity hypotheses. Its limitations leave completeness before the 16-record cut unproved; this record proves completeness exactly below the cut, own-record priority, and sharpness with an eviction witness. Duplicate-freedom is not restated."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Discv5/Exchange.lean",
+      "relationship": "EthLib pinned definition of findnodeResult: own record first when distance 0 is requested, verified entries of requested buckets in request order, cut at FINDNODE_RESULT_LIMIT = 16. The theorem is stated directly over findnodeResult."
+    }
+  ],
+  "research_direction": "Completeness and exact sixteen-record truncation threshold of the EthLib discv5 FINDNODE answer builder findnodeResult.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7043",
+        "title": "EthLib discv5 FINDNODE result set is duplicate-free: findnodeResult Nodup exact frontier (EthLib@ffee2219)",
+        "priority_evidence": "Merged 2027-01-02 +225; limitations verbatim: it does not prove completeness (that every verified node at a requested distance is included before the 16-record cut), liveness of the verified flag, packet-size limits of the NODES messages, or that a table built by arbitrary means satisfies the hypotheses.",
+        "authors": [
+          "linlin2026ALL"
+        ],
+        "relationship": "This record closes the completeness clause with the exact below-cut membership characterization, own-record priority under the cut, and a sharpness witness showing adding a requested distance can evict a verified node."
+      }
+    ],
+    "discovery_basis": "Harvested the completeness limitation of fresh merged #7043 on 2027-01-02; whole-track novelty searches the same day return only the parent family for findnodeResult and no completeness record."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-discv5-findnode-completeness-sharp-cut.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-discv5-findnode-completeness-sharp-cut.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): the below-cut exact membership characterization, own-record priority, and the sharp sixteen-record eviction witness.",
+    "agent": {
+      "model": "Muse Spark"
+    }
+  },
+  "limitations": "Membership completeness only, for the modeled table and distances as given; no claim that bucket entries are placed at their logarithmic distance, that records verify to their entry IDs, or about NODES packet sizes. At exactly sixteen records completeness can fail, as the witness shows; which records survive then depends on request order."
+}
